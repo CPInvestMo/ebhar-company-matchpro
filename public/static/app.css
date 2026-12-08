@@ -1341,3 +1341,145 @@ main.command-main {
     padding-inline: 9px;
   }
 }
+.supply-stack {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  background: var(--bg);
+}
+.supply-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.supply-pair .capture {
+  aspect-ratio: auto;
+  height: 165px;
+  background: var(--tint);
+}
+.supply-pair .capture img {
+  object-fit: contain;
+}
+.supply-pair .cardtext {
+  gap: 5px;
+}
+.counterpart {
+  border-inline-start: 1px solid var(--line);
+  padding: 18px;
+}
+.lead-tile {
+  margin-top: 12px;
+  background: var(--bg);
+  border-radius: 7px;
+  padding: 12px;
+}
+.lead-tile .textbtn {
+  display: block;
+  margin-top: 8px;
+}
+.tool-fields,
+.district-picker,
+.intel-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+}
+.tool-fields label,
+.tool-fields select {
+  min-width: 0;
+  max-width: 100%;
+}
+.qatar-map {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 45vh, 480px);
+  border: 0;
+}
+.map-index section {
+  max-height: 350px;
+  overflow: auto;
+}
+.intel-tools {
+  padding-inline: 0;
+}
+.command-tabs button {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.command-metrics {
+  margin-bottom: 16px;
+}
+@media (max-width: 680px) {
+  .supply-pair {
+    grid-template-columns: 1fr;
+  }
+  .counterpart {
+    border-inline: 0;
+    border-top: 1px solid var(--line);
+  }
+  .tool-fields select {
+    width: 100%;
+  }
+}
+.command-tabs {
+  background: var(--brand-dark);
+}
+.command-tabs > div {
+  padding-top: 4px;
+  padding-bottom: 8px;
+  gap: 4px;
+}
+.command-tabs button {
+  color: #f7f5f2;
+  border-radius: 18px;
+  min-height: 36px;
+  padding: 7px 10px;
+}
+.command-tabs button.sel,
+.command-tabs button:hover {
+  background: var(--tint);
+  color: var(--teal);
+  box-shadow: none;
+}
+.command-tabs em {
+  margin-inline-start: 0;
+}
+.demand-stack {
+  display: grid;
+  gap: 12px;
+  background: var(--bg);
+  padding: 14px;
+}
+.demand-record {
+  padding: 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.demand-record .pair-heading {
+  border-radius: 6px;
+}
+.demand-record > blockquote {
+  margin: 12px 0;
+}
+.demand-record .lead-tile {
+  border-inline-start: 3px solid var(--paint);
+}
+.demand-record p {
+  font-size: 13px;
+}
+.benchmark-charts .bars > div {
+  grid-template-columns: minmax(80px, 1fr) 1.3fr 55px;
+}
+.command-head em {
+  font-size: 11px;
+  font-style: normal;
+}
+.filters {
+  flex-wrap: wrap;
+}

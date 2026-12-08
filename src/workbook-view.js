@@ -171,7 +171,7 @@ async function refresh() {
     } catch {}
   }
   mostRecent = newest;
-  const nav = document.querySelector('nav [data-tab="monitor"]');
+  const nav = document.querySelector('.command-head [data-tab="monitor"]');
   if (nav) {
     nav.querySelector("em")?.remove();
     const n = monitor.events.filter((x) => x.id > read).length;
