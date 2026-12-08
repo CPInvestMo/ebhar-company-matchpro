@@ -1013,3 +1013,4 @@ dialog .listingimg {
 #wb .panelhead p {
   max-width: 82ch;
 }
+.agency-brand{display:flex;align-items:center;gap:10px;background:#fff;color:var(--brand-dark);border-radius:9px;padding:9px;text-decoration:none;font-size:15px}.agency-brand img{height:58px;width:58px;object-fit:contain}.support-brand{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:11px}.support-brand img{width:45px;height:47px;background:white;padding:3px;object-fit:contain;border-radius:4px}.hero .agency-hero-mark{display:grid;place-items:center;height:74px;width:74px;flex:none;background:white;border-radius:9px;margin-inline-end:16px}.hero .agency-hero-mark img{position:static;width:90%;height:90%;opacity:1;filter:none;transform:none;object-fit:contain;object-position:center}html[dir=rtl] .hero .agency-hero-mark img{transform:none}@media(max-width:590px){.hero .agency-hero-mark{height:45px;width:45px;margin-inline-end:8px}.hero h2{font-size:24px}}
