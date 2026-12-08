@@ -1,5 +1,20 @@
 // Evidence coverage, not a probability. Never silently convert unknown districts to Doha.
-export function qualify(a, d) {
+export function qualify(a, d, today = Date.now()) {
+  if (d.postedDate || d.publishedOn) {
+    const ds =
+      d.publishedOn || d.postedDate.match(/^\d{1,2} [A-Za-z]{3} \d{4}/)?.[0];
+    const date = ds ? Date.parse(ds + " 00:00:00 GMT") : NaN;
+    const stamp = d.publishedOn
+      ? Date.parse(d.publishedOn + "T00:00:00Z")
+      : date;
+    if (
+      !Number.isFinite(stamp) ||
+      stamp > today ||
+      today - stamp >= 91 * 86400000
+    )
+      return null;
+  }
+
   if (
     d.status !== "live" ||
     d.researchOnly ||
@@ -25,7 +40,7 @@ export function qualify(a, d) {
     d.propertyType === a.propertyType ||
     d.allowedTypes?.includes(a.propertyType);
   if (!typeFits) return null;
-  const budget = d.budgetMaxQar > 1000 ? d.budgetMaxQar : null;
+  const budget = d.budgetMaxQar > 0 ? d.budgetMaxQar : null;
   if (budget !== null && a.priceQar > budget) return null;
   const hasBeds = d.bedroomsMin != null || d.bedroomsMax != null;
   if (

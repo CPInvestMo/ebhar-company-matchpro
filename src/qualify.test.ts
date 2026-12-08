@@ -52,3 +52,11 @@ test("starting price is not confirmed unit rent", () =>
   expect(qualify({ ...a, priceFrom: true }, d).priceScore).toBe(0));
 test("stated criteria fit and explicit both mode", () =>
   expect(qualify(a, { ...d, transactionType: "both" }).totalScore).toBe(100));
+test("exclude stale, future and undated source claims", () => {
+  const now = Date.UTC(2026, 11, 8, 12);
+  for (const postedDate of ["1 May 2026", "1 Jan 2027", "Unknown"])
+    expect(qualify(a, { ...d, postedDate }, now)).toBeNull();
+  expect(qualify(a, { ...d, publishedOn: "2026-12-07" }, now)).not.toBeNull();
+});
+test("small explicit budget is a hard ceiling", () =>
+  expect(qualify(a, { ...d, budgetMaxQar: 1000 })).toBeNull());

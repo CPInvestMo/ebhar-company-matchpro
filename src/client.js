@@ -1,3 +1,4 @@
+import { drawRadar, stopRadar, requestedZones } from "./radar";
 import { MOJ_SALES_BENCHMARK, SIMILARWEB_BENCHMARK } from "./marketData";
 import { workbookView, monitorView, startMonitor } from "./workbook-view";
 import Papa from "papaparse";
@@ -76,6 +77,7 @@ const names = () => ({
 });
 const tags = {
   live: ["Active", "نشط"],
+  review: ["Source review", "قيد التحقق"],
   historical: ["Historical", "تاريخي"],
   disqualified: ["Disqualified", "مستبعد"],
   rent: ["Rent", "إيجار"],
@@ -97,6 +99,7 @@ const tag = (x) => (tags[x] ? t(...tags[x]) : e(x)),
 const btn = (id, icon, txt, cls = "") =>
   `<button class="btn ${cls}" data-action="${id}">${ic(icon)}${txt}</button>`;
 function render() {
+  stopRadar();
   document.documentElement.lang = ar ? "ar" : "en";
   document.documentElement.dir = ar ? "rtl" : "ltr";
   const n = names();
@@ -131,7 +134,7 @@ function body() {
   $("#body").innerHTML =
     tab === "overview"
       ? overview()
-      : `<div class="sectionhead"><div><small class="eyebrow">${t("WORKSPACE INTELLIGENCE", "بيانات مساحة العمل")}</small><h1>${n[tab]}</h1><p>${tab === "assets" ? t("Company inventory and original listing sources.", "مخزون الشركة ومصادر الإعلانات الأصلية.") : tab === "matches" ? t("Scores measure documented criteria, not likelihood of closing. Open a pair to see outstanding checks.", "مطابقات العقارات والطلبات النشطة مرتبة حسب الدرجة.") : t("Qatar property requests from the supplied market snapshot.", "طلبات عقارية في قطر من لقطة بيانات السوق.")}</p></div>${tab === "assets" ? btn("import", "upload", t("Import listings", "استيراد العقارات"), "primary") : tab === "matches" ? btn("export", "download", t("Export CSV", "تصدير CSV"), "primary") : ""}</div><section class="panel"><div class="filters"><label>${ic("search")}<input id="search" value="${e(query)}" placeholder="${t("Search records…", "البحث في السجلات…")}"></label><select id="filter" aria-label="${t("Filter records", "تصفية السجلات")}">${(tab === "demand" ? ["all", "live", "historical", "disqualified"] : ["all", "rent", "sale"]).map((s) => `<option value="${s}" ${s === filter ? "selected" : ""}>${s === "all" ? t("All records", "كل السجلات") : tag(s)}</option>`)}</select></div>${
+      : `<div class="sectionhead"><div><small class="eyebrow">${t("WORKSPACE INTELLIGENCE", "بيانات مساحة العمل")}</small><h1>${n[tab]}</h1><p>${tab === "assets" ? t("Company inventory and original listing sources.", "مخزون الشركة ومصادر الإعلانات الأصلية.") : tab === "matches" ? t("Scores measure documented criteria, not likelihood of closing. Open a pair to see outstanding checks.", "مطابقات العقارات والطلبات النشطة مرتبة حسب الدرجة.") : t("Qatar property requests from the supplied market snapshot.", "طلبات عقارية في قطر من لقطة بيانات السوق.")}</p></div>${tab === "assets" ? btn("import", "upload", t("Import listings", "استيراد العقارات"), "primary") : tab === "matches" ? btn("export", "download", t("Export CSV", "تصدير CSV"), "primary") : ""}</div><section class="panel"><div class="filters"><label>${ic("search")}<input id="search" value="${e(query)}" placeholder="${t("Search records…", "البحث في السجلات…")}"></label><select id="filter" aria-label="${t("Filter records", "تصفية السجلات")}">${(tab === "demand" ? ["all", "live", "review", "historical", "disqualified"] : ["all", "rent", "sale"]).map((s) => `<option value="${s}" ${s === filter ? "selected" : ""}>${s === "all" ? t("All records", "كل السجلات") : tag(s)}</option>`)}</select></div>${
           tab === "assets"
             ? `<label class="district-picker">${t("District", "المنطقة")} <select id="supplyArea"><option value="">${t("All Qatar districts", "كل مناطق قطر")}</option>${zones()
                 .map(
@@ -243,7 +246,7 @@ function gallery(assets) {
           ? ms
               .map((m) => {
                 const d = D(m.demandId);
-                return `<div class="lead-tile"><strong>${e(d.leadCode)} · ${e(d.platform)}</strong><blockquote dir="auto">${e(d.originalExcerpt)}</blockquote>${leadLink(d)}<button class="textbtn" data-match="${a.id}:${d.id}">${t("Review match", "راجع المطابقة")} · ${num(m.totalScore)}/100</button></div>`;
+                return `<div class="lead-tile"><strong>${e(d.leadCode)} · ${e(d.platform)}</strong><blockquote dir="auto">${e(d.originalExcerpt)}</blockquote><p>${t("Evidence", "الأدلة")}: ${district(a.district)} · ${tag(a.transactionType)} · ${tag(a.propertyType)} · ${t("budget", "الميزانية")}: ${d.budgetMaxQar ? num(d.budgetMaxQar) + " QAR" : t("unknown", "غير معلومة")}</p><p>${t("Check next", "التحقق التالي")}: ${e(m.gaps[0] || m.questionForRequester)}</p>${leadLink(d)}<button class="textbtn" data-match="${a.id}:${d.id}">${t("Review match", "راجع المطابقة")} · ${num(m.totalScore)}/100</button></div>`;
               })
               .join("")
           : `<p>${t("No eligible demand in the current snapshot.", "لا يوجد طلب مطابق لهذا العقار في البيانات الحالية.")}</p>`
@@ -616,7 +619,7 @@ function zones() {
     ...new Set(
       [
         ...data.assets.map((a) => a.district),
-        ...active().map((d) => d.district),
+        ...active().flatMap(requestedZones),
       ].filter(Boolean),
     ),
   ].sort();
@@ -652,6 +655,7 @@ function extraSection() {
     return;
   }
   if (tab === "map") {
+    stopRadar();
     const q = encodeURIComponent((mapArea ? mapArea + ", " : "") + "Qatar"),
       a = data.assets.filter(
         (a) =>
@@ -660,10 +664,16 @@ function extraSection() {
             (mapLayer === "assets" && a.sourceType !== "user_uploaded") ||
             (mapLayer === "mine" && a.sourceType === "user_uploaded")),
       ),
-      d = active().filter(
+      d = (
+        mapLayer === "review"
+          ? data.demands.filter((x) => x.status === "review")
+          : active()
+      ).filter(
         (d) =>
-          (!mapArea || d.district === mapArea) &&
-          (mapLayer === "all" || mapLayer === "demand"),
+          (!mapArea || requestedZones(d).includes(mapArea)) &&
+          (mapLayer === "all" ||
+            mapLayer === "demand" ||
+            mapLayer === "review"),
       );
     view.innerHTML =
       heading(
@@ -679,7 +689,18 @@ function extraSection() {
         )
         .join(
           "",
-        )}</select></label><label>${t("Show", "عرض")} <select id="mapLayer">${["all", "assets", "mine", "demand"].map((k) => `<option value="${k}" ${mapLayer === k ? "selected" : ""}>${k === "all" ? t("All layers", "كل الطبقات") : names()[k]}</option>`).join("")}</select></label>${source("https://www.google.com/maps/search/?api=1&query=" + q, t("Open Google Maps", "فتح خرائط جوجل"))}</div><iframe class="qatar-map" title="${t("Google map of Qatar", "خريطة قطر من جوجل")}" src="https://maps.google.com/maps?q=${q}&z=${mapArea ? 14 : 8}&output=embed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="pair-grid map-index"><section><h3>${names().assets} (${num(a.length)})</h3>${a.map((a) => `<p><button class="textbtn" data-asset="${a.id}">${title(a)}</button> · ${assetLink(a)}</p>`).join("") || "—"}</section><section><h3>${names().demand} (${num(d.length)})</h3>${d.map((d) => `<p><button class="textbtn" data-demand="${d.id}">${e(d.leadCode)} · ${district(d.district)}</button> · ${leadLink(d)}</p>`).join("") || "—"}</section></div></section>`;
+        )}</select></label><label>${t("Show", "عرض")} <select id="mapLayer">${["all", "assets", "mine", "demand", "review"].map((k) => `<option value="${k}" ${mapLayer === k ? "selected" : ""}>${k === "all" ? t("Active supply & demand", "العرض والطلب النشط") : k === "review" ? tag("review") : names()[k]}</option>`).join("")}</select></label>${source("https://www.google.com/maps/search/?api=1&query=" + q, t("Open Google Maps", "فتح خرائط جوجل"))}</div><div class="radar-key"><b>${t("Supply", "عقارات")}</b><i>${t("Demand", "طلبات")}</i><span id="radar-count"></span></div><div id="district-radar" aria-label="Supply and demand district markers"></div><p hidden id="tile-note">${t("Some map tiles could not load. Markers and the district index remain available.", "تعذر تحميل بعض مربعات الخريطة، وتظل المؤشرات والقائمة متاحة.")}</p><details><summary>${t("Google Maps district view", "عرض المنطقة على خرائط جوجل")}</summary><iframe class="qatar-map" title="${t("Google map of Qatar", "خريطة قطر من جوجل")}" src="https://maps.google.com/maps?q=${q}&z=${mapArea ? 14 : 8}&output=embed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></details><div class="pair-grid map-index"><section><h3>${names().assets} (${num(a.length)})</h3>${a.map((a) => `<p><button class="textbtn" data-asset="${a.id}">${title(a)}</button> · ${assetLink(a)}</p>`).join("") || "—"}</section><section><h3>${names().demand} (${num(d.length)})</h3>${d.map((d) => `<p><button class="textbtn" data-demand="${d.id}">${e(d.leadCode)} · ${district(d.district)}</button> · ${leadLink(d)}</p>`).join("") || "—"}</section></div></section>`;
+    drawRadar({
+      assets: a,
+      demands: d,
+      districts: data.districts,
+      selected: mapArea,
+      t,
+      onPick: (name) => {
+        mapArea = name;
+        extraSection();
+      },
+    });
     return;
   }
   if (tab === "intel") {

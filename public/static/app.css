@@ -1483,3 +1483,46 @@ main.command-main {
 .filters {
   flex-wrap: wrap;
 }
+#district-radar {
+  height: clamp(350px, 54vh, 580px);
+  position: relative;
+  z-index: 0;
+  background: #e7eeeb;
+}
+.radar-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 1px 3px #19383480);
+}
+.radar-marker b,
+.radar-marker i,
+.radar-key b,
+.radar-key i {
+  background: var(--teal);
+  color: white;
+  border: 1px solid white;
+  padding: 3px 7px;
+  border-radius: 8px;
+  font-style: normal;
+  font-weight: 700;
+}
+.radar-marker i,
+.radar-key i {
+  background: #235d99;
+}
+.radar-key {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 14px;
+  flex-wrap: wrap;
+}
+.radar-key span,
+#tile-note {
+  font-size: 12px;
+}
+.panel > details,
+.panel > #tile-note {
+  padding: 10px 14px;
+}

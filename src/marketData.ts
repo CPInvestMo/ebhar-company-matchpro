@@ -7,6 +7,14 @@ export interface DistrictCoord {
 }
 
 export const QATAR_DISTRICTS: DistrictCoord[] = [
+  // GeoNames Qatar gazetteer (CC BY 4.0); representative district coordinates, not property locations.
+  { name: "Al Mamoura", nameAr: "المعمورة", lat: 25.24147, lng: 51.50864, cluster: "south_corridor" }, // GeoNames 12242649
+  { name: "Al Gharrafa", nameAr: "الغرافة", lat: 25.3313, lng: 51.44404, cluster: "west_doha" }, // GeoNames 442549
+  { name: "Abu Hamour", nameAr: "أبو هامور", lat: 25.24275, lng: 51.49599, cluster: "south_corridor" }, // GeoNames 290052
+  { name: "New Doha", nameAr: "الدوحة الجديدة", lat: 25.27707, lng: 51.53286, cluster: "central_doha" }, // GeoNames 411758
+  { name: "Fereej Kulaib", nameAr: "فريج كليب", lat: 25.31313, lng: 51.4929, cluster: "west_doha" }, // GeoNames 12219798
+  { name: "Umm Ghuwailina", nameAr: "أم غويلينة", lat: 25.27636, lng: 51.54805, cluster: "central_doha" }, // GeoNames 411795
+  { name: "Old Salata", nameAr: "السلطة القديمة", lat: 25.28806, lng: 51.54667, cluster: "central_doha" }, // GeoNames 411782
   { name: "The Pearl", nameAr: "اللؤلؤة", lat: 25.3712, lng: 51.5515, cluster: "north_luxury" },
   { name: "Lusail", nameAr: "لوسيل", lat: 25.4195, lng: 51.5198, cluster: "north_luxury" },
   { name: "West Bay", nameAr: "الخليج الغربي", lat: 25.3261, lng: 51.531, cluster: "north_luxury" },

@@ -1,3 +1,4 @@
+import { syncMatchAlerts } from "./match-alerts";
 import { registerMonitor } from "./monitor";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
@@ -16,7 +17,7 @@ app.get("/:company", (c) => {
   const k = c.req.param("company");
   if (!enabled(k)) return c.notFound();
   return c.html(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122d34"><title>${k === "ibhar" ? "Ibhar Enterprises" : "Retaj Real Estate"} · MatchPro</title><link rel="icon" href="/static/matchpro-icon.webp"><link rel="stylesheet" href="/static/app.css"></head><body data-company="${k}" data-mode="${BUILD_MODE}"><div id="app" aria-live="polite">Loading workspace…</div><dialog id="details"></dialog><script src="/static/client.js" defer></script></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122d34"><title>${k === "ibhar" ? "Ibhar Enterprises" : "Retaj Real Estate"} · MatchPro</title><link rel="icon" href="/static/matchpro-icon.webp"><link rel="stylesheet" href="/static/leaflet.css"><link rel="stylesheet" href="/static/app.css"></head><body data-company="${k}" data-mode="${BUILD_MODE}"><div id="app" aria-live="polite">Loading workspace…</div><dialog id="details"></dialog><script src="/static/client.js" defer></script></body></html>`,
   );
 });
 app.use("/api/:company/*", async (c, next) => {
@@ -26,6 +27,12 @@ app.use("/api/:company/*", async (c, next) => {
   await next();
 });
 registerMonitor(app);
+app.post("/api/:company/match-alerts", async (c) => {
+  const key = c.env[c.req.param("company").toUpperCase() + "_MONITOR_KEY"];
+  if (!key || c.req.header("Authorization") !== `Bearer ${key}`)
+    return c.json({ error: "Monitor key required" }, 403);
+  return c.json({ created: await syncMatchAlerts(c.get("db")) });
+});
 app.get("/api/:company/workspace", async (c) => {
   const db = c.get("db");
   const rows = await db.batch(
@@ -43,7 +50,12 @@ app.get("/api/:company/workspace", async (c) => {
     assets,
     demands,
     matches,
-    districts: QATAR_DISTRICTS.map(({ name, nameAr }) => ({ name, nameAr })),
+    districts: QATAR_DISTRICTS.map(({ name, nameAr, lat, lng }) => ({
+      name,
+      nameAr,
+      lat,
+      lng,
+    })),
   });
 });
 app.post(

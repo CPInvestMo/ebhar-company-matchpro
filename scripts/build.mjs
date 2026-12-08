@@ -6,6 +6,7 @@ const out = "dist/" + mode;
 await rm(out, { force: true, recursive: true });
 await mkdir(out, { recursive: true });
 await cp("public", out, { recursive: true });
+await cp("node_modules/leaflet/dist/leaflet.css", out + "/static/leaflet.css");
 await cp(
   "node_modules/exceljs/dist/exceljs.min.js",
   out + "/static/exceljs.min.js",

@@ -108,6 +108,23 @@ try {
       const mon = await (await fetch(api + "/monitor")).json();
       assert.equal(mon.events.length, 2);
       assert.equal(mon.items.length, 1);
+      assert.equal(
+        (await post(api + "/match-alerts", {}, "wrong")).status,
+        403,
+      );
+      assert.ok(
+        (await (await post(api + "/match-alerts", {}, "scan-test")).json())
+          .created > 0,
+      );
+      assert.equal(
+        (await (await post(api + "/match-alerts", {}, "scan-test")).json())
+          .created,
+        0,
+      );
+      const alert = (await (await fetch(api + "/monitor")).json()).events.find(
+        (x) => x.match_key,
+      );
+      assert.ok(alert.url && alert.listing_url);
       const p = await browser.newPage({
         viewport: { width: 1360, height: 840 },
         acceptDownloads: true,
@@ -166,15 +183,13 @@ try {
       await dl("[data-action=xlsx-demand]");
       await nav("mine", "#body [data-action=import]");
       await p.locator("#body [data-action=import]").first().click();
-      await p
-        .locator("[name=file]")
-        .setInputFiles({
-          name: "test.csv",
-          mimeType: "text/csv",
-          buffer: Buffer.from(
-            "externalRef,title,district,transactionType,propertyType,bedrooms,priceQar,sourceUrl\nE2E,Test apartment,The Pearl,rent,apartment,1,5000,https://example.com/listing",
-          ),
-        });
+      await p.locator("[name=file]").setInputFiles({
+        name: "test.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(
+          "externalRef,title,district,transactionType,propertyType,bedrooms,priceQar,sourceUrl\nE2E,Test apartment,The Pearl,rent,apartment,1,5000,https://example.com/listing",
+        ),
+      });
       await p.fill("[name=key]", "import-test");
       await p.click("#importForm [type=submit]");
       await p.getByRole("heading", { name: "Import complete" }).waitFor();
@@ -183,6 +198,13 @@ try {
       await p.reload();
       await p.locator(".supply-pair .lead-tile").first().waitFor();
       await nav("map", "#mapArea");
+      await p.selectOption("#mapLayer", "demand");
+      await p.locator(".radar-marker i").first().waitFor();
+      await p.locator(".radar-marker").filter({ hasText: /./ }).first().focus();
+      await p.keyboard.press("Enter");
+      await p.waitForFunction(
+        () => document.querySelector("#mapArea").value !== "",
+      );
       await p.selectOption("#mapArea", "The Pearl");
       await p.selectOption("#mapLayer", "mine");
       assert.match(

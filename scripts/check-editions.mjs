@@ -28,7 +28,7 @@ for (const k of ["ibhar", "retaj"]) {
       (await mf.dispatchFetch(`http://test/api/${k}/workspace`)).json();
     const before = await read();
     assert.equal(before.assets.length, k === "ibhar" ? 18 : 32);
-    assert.equal(before.demands.length, 11);
+    assert.equal(before.demands.length, 15);
     for (const a of before.assets) {
       await access(`dist/${k}${a.imageUrl}`);
       assert.ok(!a.sourceUrl.includes("/broker/"));

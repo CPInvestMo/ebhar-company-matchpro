@@ -196,7 +196,19 @@ function drawMonitor() {
     ["UTC", "Update"],
     events.map((n) => [
       esc(n.created),
-      esc(n.message) + (n.url ? " · " + link(n.url, "Open") : ""),
+      esc(n.message) +
+        (n.listing_url
+          ? " · " + link(n.listing_url, t("Listing", "العقار"))
+          : "") +
+        (n.url
+          ? " · " +
+            link(
+              n.url,
+              n.listing_url
+                ? t("Demand post", "الطلب الأصلي")
+                : t("Open", "فتح"),
+            )
+          : ""),
     ]),
   )}<div class="panelhead"><h2>${t("Discovered links", "الروابط المكتشفة")}</h2><p>${t("Previously observed links may have expired. Always confirm the individual source.", "قد تكون الروابط السابقة منتهية. تحقق من المصدر الفردي.")}</p></div>${grid(
     ["Source", "Discovery", "Last seen (UTC)"],
