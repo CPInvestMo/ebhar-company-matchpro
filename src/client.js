@@ -56,7 +56,7 @@ function ic(k) {
   return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 }
 const names = () => ({
-  overview: t("Overview", "نظرة عامة"),
+  overview: t("Command center", "مركز المتابعة"),
   assets: t("Listing directory", "دليل العقارات"),
   demand: t("Demand feed", "طلبات السوق"),
   workbook: t("Workbook snapshot", "لقطة المصنف"),
@@ -89,16 +89,15 @@ function render() {
   document.documentElement.lang = ar ? "ar" : "en";
   document.documentElement.dir = ar ? "rtl" : "ltr";
   const n = names();
-  app.innerHTML = `<aside class="sidebar"><a class="agency-brand" href="/${company}"><img src="/static/${company}-logo.png" alt=""><strong>${brand()}</strong></a><div class="support-brand"><span>${t("Supported by MatchPro", "بدعم من ماتش برو")}</span><img src="/static/matchpro-logo.webp" alt="MatchPro"></div><div class="side-label">${t("NAVIGATION", "التنقل")}</div><nav>${Object.entries(
-    n,
-  )
-    .map(
-      ([k, v]) =>
-        `<button data-tab="${k}" class="${tab === k ? "sel" : ""}">${ic(k)}${v}${k === "assets" ? `<em>${num(data.assets.length)}</em>` : ""}</button>`,
-    )
-    .join(
-      "",
-    )}</nav><div class="side-label">${t("TOOLS", "أدوات")}</div><nav>${btn("import", "upload", t("Import listings", "استيراد العقارات"))}${btn("export", "download", t("Export matches", "تصدير المطابقات"))}</nav><div class="sidefoot"><i></i>${t("Qatar market workspace", "مساحة سوق قطر")}<small>MatchPro &nbsp;/&nbsp; ${isI ? "Ibhar" : "Retaj"}</small></div></aside><main><header><div class="crumb"><button class="mobile" data-action="menu" aria-label="Menu">${ic("menu")}</button>${ic("layers")} ${t("Workspace", "مساحة العمل")} <b>/</b> <strong>${n[tab]}</strong></div><div class="actions">${btn("lang", "globe", ar ? "English" : "العربية")} ${document.body.dataset.mode === "preview" ? `<select id="company" aria-label="${t("Company", "الشركة")}"><option value="ibhar" ${isI ? "selected" : ""}>${t("Ibhar Enterprises", "إبهار للمشاريع")}</option><option value="retaj" ${!isI ? "selected" : ""}>${t("Retaj Real Estate", "ريتاج العقارية")}</option></select>` : ""}</div></header><section class="page"><div id="body"></div></section></main>`;
+  const order = [
+    "overview",
+    "assets",
+    "demand",
+    "matches",
+    "workbook",
+    "monitor",
+  ];
+  app.innerHTML = `<header class="command-head"><div class="command-head-inner"><div class="brand-lockup"><a href="/${company}" class="agency-emblem"><img src="/static/${company}-logo.png" alt="${brand()}"></a><div><strong>${brand()}</strong><small>${t("Qatar property intelligence · Supported by MatchPro", "متابعة سوق العقارات في قطر · بدعم من MatchPro")}</small></div><img class="partner-mark" src="/static/matchpro-logo.webp" alt="MatchPro"></div><div class="actions">${btn("import", "upload", t("Upload listings", "رفع العقارات"))}${btn("lang", "globe", ar ? "English" : "العربية")}${document.body.dataset.mode === "preview" ? `<select id="company" aria-label="${t("Company", "الشركة")}"><option value="ibhar" ${isI ? "selected" : ""}>${t("Ibhar Enterprises", "إبهار للمشاريع")}</option><option value="retaj" ${isI ? "" : "selected"}>${t("Retaj Real Estate", "ريتاج العقارية")}</option></select>` : ""}</div></div></header><nav class="command-tabs" aria-label="${t("Workspace sections", "أقسام مساحة العمل")}"><div>${order.map((k) => `<button data-tab="${k}" ${tab === k ? 'aria-current="page"' : ""} class="${tab === k ? "sel" : ""}">${ic(k)}${n[k]}${k === "assets" || k === "demand" ? `<em>${num(k === "assets" ? data.assets.length : data.demands.length)}</em>` : ""}</button>`).join("")}</div></nav><main class="command-main"><section class="page"><div id="body"></div></section></main>`;
   body();
 }
 function body() {
@@ -141,7 +140,12 @@ function overview() {
       t("Evidence-screened pairs", "مطابقات بعد تدقيق البيانات"),
       t("Unique locations", "مواقع متميزة"),
     ];
-  return `<div class="sectionhead"><div><small class="eyebrow"><i></i>${t("AGENCY INTELLIGENCE", "معلومات الوكالة")}</small><h1>${t("Workspace overview", "نظرة عامة على مساحة العمل")}</h1><p>${t("A clear view of your inventory, market demand, and matching opportunities.", "نظرة على مخزون العقارات وطلبات السوق وفرص المطابقة.")}</p></div>${btn("export", "download", t("Export matches", "تصدير المطابقات"))}</div><section class="hero"><div class="agency-hero-mark"><img src="/static/${company}-logo.png" alt=""></div><div><small>${ic("pin")} ${t("DOHA, QATAR", "الدوحة، قطر")}</small><h2>${brand()}</h2><p>${t("Supported by MatchPro", "بدعم من ماتش برو")}</p><label>${ic("calendar")} ${t("Demand snapshot · 08 Dec 2026", "لقطة الطلبات · ٨ ديسمبر ٢٠٢٦")}</label></div><img alt="" src="/static/skyline.svg"></section><div class="metrics">${sizes.map((v, i) => `<article><div class="metriclabel"><span class="ico i${i}">${ic(["assets", "demand", "matches", "pin"][i])}</span>${ns[i]}</div><strong>${num(v)}</strong><small>${desc[i]}</small></article>`).join("")}</div><div class="charts"><section class="panel"><div class="panelhead"><small class="eyebrow">${t("PORTFOLIO COVERAGE", "تغطية المحفظة")}</small><h2>${t("Listings by district", "العقارات حسب المنطقة")}</h2><p>${t("Top locations in your inventory", "أبرز مواقع عقاراتك")}</p></div>${bars()}</section><section class="panel"><div class="panelhead"><small class="eyebrow">${t("DEMAND INTELLIGENCE", "تحليل الطلب")}</small><h2>${t("Demand sources", "مصادر الطلب")}</h2><p>${t("Where active requests originated", "مصادر الطلبات النشطة")}</p></div>${donut(live)}</section></div><section class="panel"><div class="rankhead"><div><small class="eyebrow">${t("MATCH ENGINE", "محرك المطابقة")}</small><h2>${t("Top matching opportunities", "أفضل فرص المطابقة")}</h2></div><button data-tab="matches" class="link">${t("View all matches", "عرض كل المطابقات")} ${ic("arrow")}</button></div>${matchTable(data.matches.slice(0, 4))}</section>`;
+  const metricNames = [...ns, t("Listing conflicts", "تعارضات الإعلانات")];
+  const metricCounts = [
+    ...sizes,
+    data.assets.filter((a) => a.discrepancyFlag).length,
+  ];
+  return `<section class="metrics command-metrics" aria-label="${t("Portfolio indicators", "مؤشرات المحفظة")}">${metricCounts.map((v, i) => `<article><div class="metriclabel"><span class="ico i${i}">${ic(["assets", "demand", "matches", "pin", "monitor"][i])}</span>${metricNames[i]}</div><strong>${num(v)}</strong><small>${desc[i] || t("Flagged source discrepancies", "بيانات متعارضة بين المصادر")}</small></article>`).join("")}</section><section class="hero command-intro"><div><small>${ic("pin")} ${t("QATAR MARKET  /  DEMAND SNAPSHOT · 08 DEC 2026", "سوق قطر  /  لقطة الطلب · ٨ ديسمبر ٢٠٢٦")}</small><h1>${t("Supply & demand command center", "مركز متابعة العرض والطلب")}</h1><p>${t("Compare a listing with the original request and see what needs checking before a viewing.", "قارن العقار بالطلب الأصلي وراجع النقاط التي تحتاج تأكيدًا قبل المعاينة.")}</p><div class="command-actions">${btn("import", "upload", t("Upload listings", "رفع العقارات"))}${btn("xlsx-matches", "download", t("Export matches · Excel", "تصدير المطابقات · إكسل"))}</div></div><img alt="" src="/static/skyline.svg"></section><section class="match-section"><div class="rankhead"><div><small class="eyebrow">${t("PRE-VIEWING REVIEW", "مراجعة قبل المعاينة")}</small><h2>${t("Top listing-to-demand matches", "أبرز مطابقات العقارات والطلبات")}</h2><p>${t("Evidence coverage: area 40 · price 30 · type 20 · bedrooms 10", "تغطية الأدلة: المنطقة ٤٠ · السعر ٣٠ · النوع ٢٠ · الغرف ١٠")}</p></div><button data-tab="matches" class="link">${t("All matches", "كل المطابقات")} ${ic("arrow")}</button></div>${matchCards(data.matches.slice(0, 4))}</section><div class="charts"><section class="panel"><div class="panelhead"><h2>${t("Listings by district", "العقارات حسب المنطقة")}</h2></div>${bars()}</section><section class="panel"><div class="panelhead"><h2>${t("Demand sources", "مصادر الطلب")}</h2></div>${donut(live)}</section></div>`;
 }
 function bars() {
   let c = {};
@@ -192,6 +196,28 @@ const askPrice = (a) =>
 function gallery(assets) {
   return `<div class="evidence-grid">${assets.map((a) => `<article class="evidence-card">${a.imageUrl ? `<a class="capture" href="${e(a.imageUrl)}" target="_blank" rel="noopener"><img loading="lazy" src="${e(a.imageUrl)}" alt="${title(a)}"><span>${proof(a)} ↗</span></a>` : `<div class="nocap">${t("No screenshot supplied", "لم ترفق لقطة شاشة")}</div>`}<div class="cardtext"><small>${tag(a.transactionType)} · ${district(a.district)}</small><h3><button class="textbtn" data-asset="${a.id}">${title(a)}</button></h3><p>${askPrice(a)}</p><footer>${assetLink(a)}<button class="link" data-asset="${a.id}">${num(data.matches.filter((m) => m.assetId === a.id).length)} ${t("leads", "طلبات")}</button></footer></div></article>`).join("")}</div>`;
 }
+function matchCards(ms) {
+  if (!ms.length)
+    return empty(
+      t("No matches for these criteria.", "لا توجد مطابقات لهذه المعايير."),
+    );
+  return `<div class="match-stack">${ms
+    .map((m) => {
+      const a = A(m.assetId),
+        d = D(m.demandId);
+      return `<article class="pair-card"><div class="pair-heading"><strong>${num(m.totalScore)} / ${num(100)} · ${t("Evidence coverage", "تغطية الأدلة")}</strong><span>${e(d.leadCode)} · ${e(d.platform)} · ${e(d.postedDate)}</span></div><div class="pair-grid"><section><small class="eyebrow">${brand()} / ${t("SUPPLY", "العرض")}</small><h3>${title(a)}</h3><b>${askPrice(a)}</b><p>${district(a.district)} · ${tag(a.propertyType)}${a.bedrooms == null ? "" : ` · ${num(a.bedrooms)} ${t("BR", "غرف نوم")}`}</p>${assetLink(a)}</section><section><small class="eyebrow">${t("SOURCE REQUEST", "الطلب الأصلي")} / ${tag(d.transactionType)}</small><blockquote dir="auto">${e(d.originalExcerpt)}</blockquote><p>${t("Budget", "الميزانية")}: ${e(d.budgetNote || t("Confirm with requester", "تحتاج تأكيدًا من صاحب الطلب"))}</p>${leadLink(d)}</section></div><div class="score-strip">${[
+        [t("Area", "المنطقة"), m.areaScore, 40],
+        [t("Price", "السعر"), m.priceScore, 30],
+        [t("Type", "النوع"), m.typeScore, 20],
+        [t("Bedrooms", "الغرف"), m.bedroomScore, 10],
+      ]
+        .map(([l, v, max]) => `<span>${l} <b>${num(v)}/${num(max)}</b></span>`)
+        .join(
+          "",
+        )}</div><div class="pair-foot"><p><b>${t("Before the viewing", "قبل المعاينة")}:</b> ${e(m.gaps[0] || m.questionForRequester)}</p><button class="textbtn" data-match="${m.assetId}:${m.demandId}">${t("Review details", "تفاصيل المراجعة")} ↗</button></div></article>`;
+    })
+    .join("")}</div>`;
+}
 function matchTable(ms) {
   return ms.length
     ? table(
@@ -221,7 +247,7 @@ function rows() {
     );
   $("#rows").innerHTML =
     tab === "matches"
-      ? matchTable(
+      ? matchCards(
           data.matches.filter(
             (m) =>
               (filter === "all" || A(m.assetId).transactionType === filter) &&

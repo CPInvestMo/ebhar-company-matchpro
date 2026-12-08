@@ -18,6 +18,8 @@ Each company has an independent copy of 11 demand records (9 marked active, 1 hi
 
 ## Use
 
+The command center uses an agency-branded header, horizontal navigation and five portfolio indicators. Side-by-side listing and demand cards expose source links, evidence components and checks before viewing. On small screens each pair stacks vertically. The layout does not change the matching algorithm or dataset.
+
 Visit `/{company}` (`ibhar` or `retaj`). Open Listing directory to inspect a listing and follow its original source. Demand feed shows the request excerpt and status. Select a listing in Match explorer to see the component scores. Export matches downloads all eligible pairs for that company. The preview-only company switcher navigates between workspaces. The language toggle applies immediately.
 
 To add more inventory: choose **Import listings**, download the template, add confirmed properties, select the CSV, and enter the Retaj import key. The dialog lists supported districts and types. Required headers: `externalRef,title,district,transactionType,propertyType,bedrooms,priceQar`; `sourceUrl` is optional. Use canonical English district names from the dialog, `rent` or `sale`, whole QAR and nonnegative integer bedroom counts. Use monthly rent for rentals and total asking price for sales. A file of 1–100 rows imports atomically; duplicate references are rejected rather than overwritten. All read views are public to visitors with the URL: do not import confidential inventory into a public preview.
