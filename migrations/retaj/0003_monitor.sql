@@ -1,0 +1,3 @@
+CREATE TABLE monitor_sources(source TEXT PRIMARY KEY, status TEXT NOT NULL, checked TEXT NOT NULL, count INTEGER NOT NULL, note TEXT NOT NULL);
+CREATE TABLE monitor_items(source TEXT NOT NULL,url TEXT NOT NULL,title TEXT NOT NULL,kind TEXT NOT NULL,seen TEXT NOT NULL,PRIMARY KEY(source,url));
+CREATE TABLE monitor_events(id INTEGER PRIMARY KEY, created TEXT NOT NULL, message TEXT NOT NULL,url TEXT);

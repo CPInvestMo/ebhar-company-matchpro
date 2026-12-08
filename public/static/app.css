@@ -986,3 +986,30 @@ dialog .listingimg {
     height: 62px;
   }
 }
+.wbtools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.wbtools a.btn {
+  text-decoration: none;
+  color: var(--teal);
+}
+.wthumb {
+  width: 136px;
+  height: auto;
+  display: block;
+}
+.sidebar .sidefoot {
+  margin-top: 15px;
+}
+#mon td,
+#wb td {
+  vertical-align: top;
+}
+#mon .panelhead p,
+#wb .panelhead p {
+  max-width: 82ch;
+}

@@ -1,3 +1,4 @@
+import { registerMonitor } from "./monitor";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { qualify } from "./qualify";
@@ -24,6 +25,7 @@ app.use("/api/:company/*", async (c, next) => {
   c.set("db", c.env[k.toUpperCase()]);
   await next();
 });
+registerMonitor(app);
 app.get("/api/:company/workspace", async (c) => {
   const db = c.get("db");
   const rows = await db.batch(

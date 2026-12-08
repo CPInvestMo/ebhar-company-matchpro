@@ -10,6 +10,7 @@
     "test": "vitest run --maxWorkers=1"
   },
   "dependencies": {
+    "exceljs": "^4.4.0",
     "hono": "^4.11.0",
     "papaparse": "^5.5.3"
   },

@@ -1,3 +1,4 @@
+import { workbookView, monitorView, startMonitor } from "./workbook-view";
 import Papa from "papaparse";
 const $ = (s) => document.querySelector(s),
   app = $("#app"),
@@ -47,6 +48,8 @@ const paths = {
   brief: "M3 7h18v14H3z M8 7V4h8v3 M3 12q9 4 18 0",
   expand: "m8 4 4 4 4-4m-8 16 4-4 4 4",
   search: "M16 10a6 6 0 1 1-12 0 6 6 0 1 1 12 0 M15 15l6 6",
+  workbook: "M3 3h18v18H3z M3 9h18 M9 3v18",
+  monitor: "M4 17h16l-2-3V9a6 6 0 0 0-12 0v5z M10 20h4",
   menu: "M3 6h18M3 12h18M3 18h18",
 };
 function ic(k) {
@@ -56,6 +59,8 @@ const names = () => ({
   overview: t("Overview", "نظرة عامة"),
   assets: t("Listing directory", "دليل العقارات"),
   demand: t("Demand feed", "طلبات السوق"),
+  workbook: t("Workbook snapshot", "لقطة المصنف"),
+  monitor: t("Source monitor", "متابعة المصادر"),
   matches: t("Match explorer", "مستكشف المطابقات"),
 });
 const tags = {
@@ -97,12 +102,24 @@ function render() {
   body();
 }
 function body() {
+  if (tab === "workbook") return workbookView();
+  if (tab === "monitor") return monitorView();
   const n = names();
   $("#body").innerHTML =
     tab === "overview"
       ? overview()
       : `<div class="sectionhead"><div><small class="eyebrow">${t("WORKSPACE INTELLIGENCE", "بيانات مساحة العمل")}</small><h1>${n[tab]}</h1><p>${tab === "assets" ? t("Company inventory and original listing sources.", "مخزون الشركة ومصادر الإعلانات الأصلية.") : tab === "matches" ? t("Scores measure documented criteria, not likelihood of closing. Open a pair to see outstanding checks.", "مطابقات العقارات والطلبات النشطة مرتبة حسب الدرجة.") : t("Qatar property requests from the supplied market snapshot.", "طلبات عقارية في قطر من لقطة بيانات السوق.")}</p></div>${tab === "assets" ? btn("import", "upload", t("Import listings", "استيراد العقارات"), "primary") : tab === "matches" ? btn("export", "download", t("Export CSV", "تصدير CSV"), "primary") : ""}</div><section class="panel"><div class="filters"><label>${ic("search")}<input id="search" value="${e(query)}" placeholder="${t("Search records…", "البحث في السجلات…")}"></label><select id="filter" aria-label="${t("Filter records", "تصفية السجلات")}">${(tab === "demand" ? ["all", "live", "historical", "disqualified"] : ["all", "rent", "sale"]).map((s) => `<option value="${s}" ${s === filter ? "selected" : ""}>${s === "all" ? t("All records", "كل السجلات") : tag(s)}</option>`)}</select></div><div id="rows"></div></section>`;
   if (tab !== "overview") rows();
+  if (tab === "matches" || tab === "demand")
+    $(".sectionhead").insertAdjacentHTML(
+      "beforeend",
+      btn(
+        "xlsx-" + tab,
+        "download",
+        t("Download Excel", "تحميل إكسل"),
+        "primary",
+      ),
+    );
 }
 function overview() {
   const live = active(),
@@ -361,6 +378,13 @@ document.addEventListener("click", (ev) => {
         )}</dl><p>${e(m.questionForRequester)}</p><p>${t("What to verify", "ما يجب التحقق منه")}</p><ul>${m.gaps.map((g) => `<li>${e(g)}</li>`).join("")}</ul>${assetLink(A(a))} &nbsp; ${leadLink(D(d))}`,
     );
   }
+  if (action?.startsWith("xlsx-")) {
+    el.disabled = true;
+    loadExcel()
+      .then(() => window.exportMatchPro(company, action.slice(5)))
+      .catch(() => alert(t("Export failed. Please retry.", "تعذر التصدير.")))
+      .finally(() => (el.disabled = false));
+  }
   if (action === "menu") document.body.classList.toggle("open");
   if (action === "close") dlg.close();
   if (action === "lang") {
@@ -439,10 +463,29 @@ async function load() {
   data = await r.json();
   route();
 }
-load().catch(
-  () =>
-    (app.textContent = t(
-      "Workspace could not load. Please refresh to retry.",
-      "تعذر تحميل مساحة العمل. يرجى تحديث الصفحة.",
-    )),
-);
+let excelReady;
+function loadExcel() {
+  const script = (src) =>
+    new Promise((ok, no) => {
+      const s = document.createElement("script");
+      s.onload = ok;
+      s.onerror = no;
+      s.src = "/static/" + src;
+      document.head.appendChild(s);
+    });
+  return (excelReady ||= script("exceljs.min.js")
+    .then(() => script("excel-export.js"))
+    .catch((err) => {
+      excelReady = null;
+      throw err;
+    }));
+}
+load()
+  .then(startMonitor)
+  .catch(
+    () =>
+      (app.textContent = t(
+        "Workspace could not load. Please refresh to retry.",
+        "تعذر تحميل مساحة العمل. يرجى تحديث الصفحة.",
+      )),
+  );

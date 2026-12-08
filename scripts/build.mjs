@@ -6,8 +6,13 @@ const out = "dist/" + mode;
 await rm(out, { force: true, recursive: true });
 await mkdir(out, { recursive: true });
 await cp("public", out, { recursive: true });
+await cp(
+  "node_modules/exceljs/dist/exceljs.min.js",
+  out + "/static/exceljs.min.js",
+);
 if (mode !== "preview") {
   const other = mode === "ibhar" ? "retaj" : "ibhar";
+  await rm(`${out}/static/workbook/${other}`, { recursive: true, force: true });
   await rm(`${out}/static/evidence/${other}`, { force: true, recursive: true });
   if (mode === "ibhar") await rm(`${out}/static/retaj-logo.png`);
 }

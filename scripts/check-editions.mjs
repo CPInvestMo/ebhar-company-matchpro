@@ -81,3 +81,18 @@ for (const k of ["ibhar", "retaj"]) {
     await mf.dispose();
   }
 }
+for (const k of ["ibhar", "retaj"]) {
+  const base = `dist/${k}/static/workbook/`;
+  await assert.rejects(access(base + (k === "ibhar" ? "retaj" : "ibhar")));
+  const snap = JSON.parse(await readFile(`${base}${k}/snapshot.json`, "utf8"));
+  assert.equal(snap.assets.length, k === "ibhar" ? 12 : 14);
+  assert.equal(snap.demands.length, 10);
+  assert.equal(
+    snap.matches.filter((m) => m.status === "Needs confirmation").length,
+    5,
+  );
+  assert.equal(
+    snap.matches.filter((m) => m.status === "Excluded").length,
+    k === "ibhar" ? 0 : 4,
+  );
+}
