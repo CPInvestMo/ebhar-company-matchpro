@@ -1,0 +1,19 @@
+{
+  "name": "matchpro-preview",
+  "compatibility_date": "2025-11-01",
+  "pages_build_output_dir": "./dist/preview",
+  "d1_databases": [
+    {
+      "binding": "IBHAR",
+      "database_name": "matchpro-ibhar",
+      "database_id": "e853d745-f081-5c60-945a-3c56fab37f7b",
+      "migrations_dir": "migrations/ibhar"
+    },
+    {
+      "binding": "RETAJ",
+      "database_name": "matchpro-retaj",
+      "database_id": "d967e255-6496-5d91-90f7-647784ade981",
+      "migrations_dir": "migrations/retaj"
+    }
+  ]
+}

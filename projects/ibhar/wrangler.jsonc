@@ -1,0 +1,13 @@
+{
+  "name": "matchpro-ibhar",
+  "compatibility_date": "2025-11-01",
+  "pages_build_output_dir": "../../dist/ibhar",
+  "d1_databases": [
+    {
+      "binding": "IBHAR",
+      "database_name": "matchpro-ibhar",
+      "database_id": "e853d745-f081-5c60-945a-3c56fab37f7b",
+      "migrations_dir": "../../migrations/ibhar"
+    }
+  ]
+}

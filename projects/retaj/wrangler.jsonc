@@ -1,0 +1,13 @@
+{
+  "name": "matchpro-retaj",
+  "compatibility_date": "2025-11-01",
+  "pages_build_output_dir": "../../dist/retaj",
+  "d1_databases": [
+    {
+      "binding": "RETAJ",
+      "database_name": "matchpro-retaj",
+      "database_id": "d967e255-6496-5d91-90f7-647784ade981",
+      "migrations_dir": "../../migrations/retaj"
+    }
+  ]
+}
