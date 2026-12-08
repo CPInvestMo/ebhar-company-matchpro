@@ -84,7 +84,7 @@ function render() {
   document.documentElement.lang = ar ? "ar" : "en";
   document.documentElement.dir = ar ? "rtl" : "ltr";
   const n = names();
-  app.innerHTML = `<aside class="sidebar"><a class="brand" href="/${company}"><img src="/static/mark.svg" alt="">Match<span>Pro</span></a><small class="slogan">${t("REAL ESTATE INTELLIGENCE", "استخبارات السوق العقاري")}</small><div class="side-label">${t("WORKSPACE", "مساحة العمل")}</div><div class="org"><span class="avatar">${isI ? "IE" : "RE"}</span><strong>${brand()}<small>${t("Agency workspace", "مساحة عمل الوكالة")}</small></strong></div><div class="side-label">${t("NAVIGATION", "التنقل")}</div><nav>${Object.entries(
+  app.innerHTML = `<aside class="sidebar"><a class="brand" href="/${company}"><img src="/static/matchpro-logo.webp" alt="MatchPro — The market is talking, are you listening?"></a><small class="slogan">${t("REAL ESTATE INTELLIGENCE", "استخبارات السوق العقاري")}</small><div class="side-label">${t("WORKSPACE", "مساحة العمل")}</div><div class="org"><img class="agencylogo" src="/static/${company}-logo.png" alt="${brand()}"><strong>${brand()}<small>${t("Agency workspace", "مساحة عمل الوكالة")}</small></strong></div><div class="side-label">${t("NAVIGATION", "التنقل")}</div><nav>${Object.entries(
     n,
   )
     .map(
@@ -101,7 +101,7 @@ function body() {
   $("#body").innerHTML =
     tab === "overview"
       ? overview()
-      : `<div class="sectionhead"><div><small class="eyebrow">${t("WORKSPACE INTELLIGENCE", "بيانات مساحة العمل")}</small><h1>${n[tab]}</h1><p>${tab === "assets" ? t("Company inventory and original listing sources.", "مخزون الشركة ومصادر الإعلانات الأصلية.") : tab === "matches" ? t("Ranked asset-to-request pairs from the active snapshot.", "مطابقات العقارات والطلبات النشطة مرتبة حسب الدرجة.") : t("Qatar property requests from the supplied market snapshot.", "طلبات عقارية في قطر من لقطة بيانات السوق.")}</p></div>${tab === "assets" ? btn("import", "upload", t("Import listings", "استيراد العقارات"), "primary") : tab === "matches" ? btn("export", "download", t("Export CSV", "تصدير CSV"), "primary") : ""}</div><section class="panel"><div class="filters"><label>${ic("search")}<input id="search" value="${e(query)}" placeholder="${t("Search records…", "البحث في السجلات…")}"></label><select id="filter" aria-label="${t("Filter records", "تصفية السجلات")}">${(tab === "demand" ? ["all", "live", "historical", "disqualified"] : ["all", "rent", "sale"]).map((s) => `<option value="${s}" ${s === filter ? "selected" : ""}>${s === "all" ? t("All records", "كل السجلات") : tag(s)}</option>`)}</select></div><div id="rows"></div></section>`;
+      : `<div class="sectionhead"><div><small class="eyebrow">${t("WORKSPACE INTELLIGENCE", "بيانات مساحة العمل")}</small><h1>${n[tab]}</h1><p>${tab === "assets" ? t("Company inventory and original listing sources.", "مخزون الشركة ومصادر الإعلانات الأصلية.") : tab === "matches" ? t("Scores measure documented criteria, not likelihood of closing. Open a pair to see outstanding checks.", "مطابقات العقارات والطلبات النشطة مرتبة حسب الدرجة.") : t("Qatar property requests from the supplied market snapshot.", "طلبات عقارية في قطر من لقطة بيانات السوق.")}</p></div>${tab === "assets" ? btn("import", "upload", t("Import listings", "استيراد العقارات"), "primary") : tab === "matches" ? btn("export", "download", t("Export CSV", "تصدير CSV"), "primary") : ""}</div><section class="panel"><div class="filters"><label>${ic("search")}<input id="search" value="${e(query)}" placeholder="${t("Search records…", "البحث في السجلات…")}"></label><select id="filter" aria-label="${t("Filter records", "تصفية السجلات")}">${(tab === "demand" ? ["all", "live", "historical", "disqualified"] : ["all", "rent", "sale"]).map((s) => `<option value="${s}" ${s === filter ? "selected" : ""}>${s === "all" ? t("All records", "كل السجلات") : tag(s)}</option>`)}</select></div><div id="rows"></div></section>`;
   if (tab !== "overview") rows();
 }
 function overview() {
@@ -120,8 +120,8 @@ function overview() {
     ],
     desc = [
       t("Company inventory", "مخزون الشركة"),
-      t("Qualified demand records", "سجلات الطلب المؤهلة"),
-      t("Scoring 40+ out of 100", "بدرجة ٤٠ من ١٠٠ أو أعلى"),
+      t("Marked active in snapshot", "نشطة في الأرشيف"),
+      t("Evidence-screened pairs", "مطابقات بعد تدقيق البيانات"),
       t("Unique locations", "مواقع متميزة"),
     ];
   return `<div class="sectionhead"><div><small class="eyebrow"><i></i>${t("AGENCY INTELLIGENCE", "معلومات الوكالة")}</small><h1>${t("Workspace overview", "نظرة عامة على مساحة العمل")}</h1><p>${t("A clear view of your inventory, market demand, and matching opportunities.", "نظرة على مخزون العقارات وطلبات السوق وفرص المطابقة.")}</p></div>${btn("export", "download", t("Export matches", "تصدير المطابقات"))}</div><section class="hero"><div><small>${ic("pin")} ${t("DOHA, QATAR", "الدوحة، قطر")}</small><h2>${brand()}</h2><p>${t("Property intelligence workspace", "مساحة المعلومات العقارية")}</p><label>${ic("calendar")} ${t("Demand snapshot · 08 Dec 2026", "لقطة الطلبات · ٨ ديسمبر ٢٠٢٦")}</label></div><img alt="" src="/static/skyline.svg"></section><div class="metrics">${sizes.map((v, i) => `<article><div class="metriclabel"><span class="ico i${i}">${ic(["assets", "demand", "matches", "pin"][i])}</span>${ns[i]}</div><strong>${num(v)}</strong><small>${desc[i]}</small></article>`).join("")}</div><div class="charts"><section class="panel"><div class="panelhead"><small class="eyebrow">${t("PORTFOLIO COVERAGE", "تغطية المحفظة")}</small><h2>${t("Listings by district", "العقارات حسب المنطقة")}</h2><p>${t("Top locations in your inventory", "أبرز مواقع عقاراتك")}</p></div>${bars()}</section><section class="panel"><div class="panelhead"><small class="eyebrow">${t("DEMAND INTELLIGENCE", "تحليل الطلب")}</small><h2>${t("Demand sources", "مصادر الطلب")}</h2><p>${t("Where active requests originated", "مصادر الطلبات النشطة")}</p></div>${donut(live)}</section></div><section class="panel"><div class="rankhead"><div><small class="eyebrow">${t("MATCH ENGINE", "محرك المطابقة")}</small><h2>${t("Top matching opportunities", "أفضل فرص المطابقة")}</h2></div><button data-tab="matches" class="link">${t("View all matches", "عرض كل المطابقات")} ${ic("arrow")}</button></div>${matchTable(data.matches.slice(0, 4))}</section>`;
@@ -158,6 +158,23 @@ const A = (id) => data.assets.find((x) => x.id === id),
   D = (id) => data.demands.find((x) => x.id === id);
 const table = (cols, entries) =>
   `<div class="scroll"><table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${entries.join("")}</tbody></table></div>`;
+const assetLink = (a) => source(a.sourceUrl, t("Open listing", "فتح العقار"));
+const leadLink = (d) =>
+  source(
+    d.sourceUrl,
+    d.threadOnly
+      ? t("Open request thread", "فتح نقاش الطلب")
+      : t("Open demand post", "فتح منشور الطلب"),
+  );
+const proof = (a) =>
+  a.evidenceKind === "record"
+    ? t("Archive record • not a portal capture", "سجل أرشيفي • ليس لقطة للموقع")
+    : t("Source screenshot", "لقطة من المصدر");
+const askPrice = (a) =>
+  `${a.priceFrom ? t("From ", "ابتداءً من ") : ""}${num(a.priceQar)} QAR${a.transactionType === "rent" ? t(" / month", " / شهر") : ""}`;
+function gallery(assets) {
+  return `<div class="evidence-grid">${assets.map((a) => `<article class="evidence-card">${a.imageUrl ? `<a class="capture" href="${e(a.imageUrl)}" target="_blank" rel="noopener"><img loading="lazy" src="${e(a.imageUrl)}" alt="${title(a)}"><span>${proof(a)} ↗</span></a>` : `<div class="nocap">${t("No screenshot supplied", "لم ترفق لقطة شاشة")}</div>`}<div class="cardtext"><small>${tag(a.transactionType)} · ${district(a.district)}</small><h3><button class="textbtn" data-asset="${a.id}">${title(a)}</button></h3><p>${askPrice(a)}</p><footer>${assetLink(a)}<button class="link" data-asset="${a.id}">${num(data.matches.filter((m) => m.assetId === a.id).length)} ${t("leads", "طلبات")}</button></footer></div></article>`).join("")}</div>`;
+}
 function matchTable(ms) {
   return ms.length
     ? table(
@@ -165,11 +182,11 @@ function matchTable(ms) {
           t("Listing", "العقار"),
           t("Request", "الطلب"),
           t("District", "المنطقة"),
-          t("Match score", "درجة المطابقة"),
+          t("Evidence coverage", "تغطية الأدلة"),
         ],
         ms.map(
           (m) =>
-            `<tr><td><button class="textbtn" data-match="${m.assetId}:${m.demandId}">${title(A(m.assetId))}</button></td><td>${e(D(m.demandId).leadCode)}</td><td>${district(A(m.assetId).district)}</td><td><span class="badge">${num(m.totalScore)} / ${num(100)}</span></td></tr>`,
+            `<tr><td><button class="textbtn" data-match="${m.assetId}:${m.demandId}">${title(A(m.assetId))}</button><small>${tag(A(m.assetId).transactionType)} · ${assetLink(A(m.assetId))}</small></td><td>${e(D(m.demandId).leadCode)}<small>${leadLink(D(m.demandId))}</small></td><td>${district(A(m.assetId).district)}</td><td><span class="badge">${num(m.totalScore)} / ${num(100)}</span><small>${m.gaps.length ? t("Needs confirmation", "بحاجة للتأكيد") : t("Stated criteria fit", "توافق المعايير المذكورة")}</small></td></tr>`,
         ),
       )
     : empty(
@@ -196,18 +213,7 @@ function rows() {
         )
       : tab === "assets"
         ? a.length
-          ? table(
-              [
-                t("Listing", "العقار"),
-                t("District", "المنطقة"),
-                t("Transaction", "المعاملة"),
-                t("Price · QAR", "السعر · ر.ق"),
-              ],
-              a.map(
-                (x) =>
-                  `<tr><td><button class="textbtn" data-asset="${x.id}">${title(x)}</button><small>${tag(x.propertyType)} · ${e(x.portal)}</small></td><td>${district(x.district)}</td><td>${tag(x.transactionType)}</td><td>${num(x.priceQar)}</td></tr>`,
-              ),
-            )
+          ? gallery(a)
           : empty(
               t("No listings found.", "لا توجد عقارات."),
               !data.assets.length,
@@ -222,7 +228,7 @@ function rows() {
               ],
               d.map(
                 (x) =>
-                  `<tr><td><button class="textbtn" data-demand="${x.id}">${e(x.leadCode)} · ${tag(x.propertyType)}</button><small>${e(x.budgetNote)}</small></td><td>${e(x.platform)}</td><td>${district(x.district)}</td><td><span class="badge ${x.status}">${tag(x.status)}</span></td></tr>`,
+                  `<tr><td><button class="textbtn" data-demand="${x.id}">${e(x.leadCode)} · ${tag(x.transactionType)} · ${tag(x.propertyType)}</button><small>${e(x.budgetNote)}</small><small>${e(x.originalExcerpt?.slice(0, 145))}</small></td><td>${e(x.platform)}<small>${leadLink(x)}</small></td><td>${district(x.district)}</td><td><span class="badge ${x.status}">${tag(x.status)}</span></td></tr>`,
               ),
             )
           : empty(t("No requests found.", "لا توجد طلبات."));
@@ -232,11 +238,12 @@ function searchable(x) {
 }
 function modal(head, html) {
   dlg.innerHTML = `<div class="dialoghead"><h2>${head}</h2><button aria-label="${t("Close", "إغلاق")}" data-action="close">×</button></div>${html}`;
-  dlg.showModal();
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
 }
-const source = (url) =>
+const source = (url, label = t("Open original source", "فتح المصدر الأصلي")) =>
   /^https?:\/\//i.test(url || "")
-    ? `<a class="source" href="${e(url)}" target="_blank" rel="noopener noreferrer">${t("Open original source", "فتح المصدر الأصلي")} ↗</a>`
+    ? `<a class="source" href="${e(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`
     : "";
 function download(filename, csv) {
   const url = URL.createObjectURL(
@@ -327,14 +334,14 @@ document.addEventListener("click", (ev) => {
     const a = A(+asset);
     modal(
       title(a),
-      `${a.imageUrl ? `<img class="listingimg" src="${e(a.imageUrl)}" alt="${t("Archived listing", "صورة الإعلان المؤرشفة")}">` : ""}<p>${district(a.district)} · ${tag(a.transactionType)} · ${num(a.priceQar)} QAR</p><p>${tag(a.propertyType)} · ${num(a.bedrooms)} ${t("bedrooms", "غرف نوم")}</p>${a.discrepancyFlag ? `<p class="warn">${e(a.discrepancyFlag)}</p>` : ""}${source(a.sourceUrl)}`,
+      `${a.imageUrl ? `<a href="${e(a.imageUrl)}" target="_blank" rel="noopener"><img class="listingimg" src="${e(a.imageUrl)}" alt="${title(a)}"></a><small>${proof(a)}</small>` : ""}<p>${district(a.district)} · ${tag(a.transactionType)} · ${askPrice(a)}</p><p>${tag(a.propertyType)}${a.bedrooms == null ? "" : " · " + num(a.bedrooms) + " " + t("bedrooms", "غرف نوم")}</p>${a.discrepancyFlag ? `<p class="warn">${e(a.discrepancyFlag)}</p>` : ""}${assetLink(a)}<h3>${t("Demand for this listing", "الطلبات لهذا العقار")}</h3>${matchTable(data.matches.filter((m) => m.assetId === a.id))}`,
     );
   }
   if (demand) {
     const d = D(+demand);
     modal(
       e(d.leadCode),
-      `<p>${tag(d.status)} · ${e(d.platform)} · ${e(d.postedDate)}</p><blockquote>${e(d.originalExcerpt)}</blockquote><p>${e(d.conditions || d.disqualificationReason || "")}</p>${source(d.sourceUrl)}`,
+      `<p>${tag(d.status)} · ${e(d.platform)} · ${e(d.postedDate)}</p><blockquote>${e(d.originalExcerpt)}</blockquote><p>${e(d.conditions || d.disqualificationReason || "")}</p>${leadLink(d)}<h3>${t("Listings for this request", "عقارات لهذا الطلب")}</h3>${matchTable(data.matches.filter((m) => m.demandId === d.id))}`,
     );
   }
   if (match) {
@@ -351,7 +358,7 @@ document.addEventListener("click", (ev) => {
         .map(([l, s, max]) => `<dt>${l}</dt><dd>${num(s)} / ${num(max)}</dd>`)
         .join(
           "",
-        )}</dl><p>${e(m.questionForRequester)}</p>${source(D(d).sourceUrl)}`,
+        )}</dl><p>${e(m.questionForRequester)}</p><p>${t("What to verify", "ما يجب التحقق منه")}</p><ul>${m.gaps.map((g) => `<li>${e(g)}</li>`).join("")}</ul>${assetLink(A(a))} &nbsp; ${leadLink(D(d))}`,
     );
   }
   if (action === "menu") document.body.classList.toggle("open");
@@ -370,7 +377,12 @@ document.addEventListener("click", (ev) => {
             "assetRef",
             "title",
             "leadCode",
-            "score",
+            "listingUrl",
+            "demandUrl",
+            "transaction",
+            "qualification",
+            "verify",
+            "evidenceScore",
             "area",
             "price",
             "type",
@@ -380,6 +392,11 @@ document.addEventListener("click", (ev) => {
             A(m.assetId).externalRef,
             A(m.assetId).title,
             D(m.demandId).leadCode,
+            A(m.assetId).sourceUrl,
+            D(m.demandId).sourceUrl,
+            A(m.assetId).transactionType,
+            m.tier,
+            m.gaps.join("; "),
             m.totalScore,
             m.areaScore,
             m.priceScore,

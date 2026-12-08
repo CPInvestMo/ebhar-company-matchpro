@@ -1,6 +1,6 @@
 // Smoke-test the actual built Workers against disposable in-memory D1 databases.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir, access } from "node:fs/promises";
 import { Miniflare } from "miniflare";
 for (const k of ["ibhar", "retaj"]) {
   const binding = k.toUpperCase(),
@@ -14,13 +14,25 @@ for (const k of ["ibhar", "retaj"]) {
     });
   try {
     const db = await mf.getD1Database(binding);
-    const sql = await readFile(`migrations/${k}/0001_snapshot.sql`, "utf8");
-    for (const line of sql.trim().split("\n")) await db.prepare(line).run();
+    const files = (await readdir(`migrations/${k}`))
+      .filter((n) => n.endsWith(".sql"))
+      .sort();
+    const sql = (
+      await Promise.all(
+        files.map((f) => readFile(`migrations/${k}/${f}`, "utf8")),
+      )
+    ).join("\n");
+    for (const line of sql.trim().split("\n"))
+      if (line.trim()) await db.prepare(line).run();
     const read = async () =>
       (await mf.dispatchFetch(`http://test/api/${k}/workspace`)).json();
     const before = await read();
-    assert.equal(before.assets.length, k === "ibhar" ? 18 : 0);
+    assert.equal(before.assets.length, k === "ibhar" ? 18 : 32);
     assert.equal(before.demands.length, 11);
+    for (const a of before.assets) {
+      await access(`dist/${k}${a.imageUrl}`);
+      assert.ok(!a.sourceUrl.includes("/broker/"));
+    }
     assert.ok(
       before.matches.every(
         (m) =>
@@ -38,6 +50,7 @@ for (const k of ["ibhar", "retaj"]) {
       district: "The Pearl",
       transactionType: "rent",
       propertyType: "apartment",
+      sourceUrl: "https://example.com/listing",
       bedrooms: 1,
       priceQar: 5000,
     };

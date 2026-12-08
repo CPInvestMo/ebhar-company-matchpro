@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { matchDemandsForAsset } from "./matching";
+import { qualify } from "./qualify";
 import { QATAR_DISTRICTS } from "./marketData";
 declare const BUILD_MODE: string;
 const app = new Hono();
@@ -15,7 +15,7 @@ app.get("/:company", (c) => {
   const k = c.req.param("company");
   if (!enabled(k)) return c.notFound();
   return c.html(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122d34"><title>${k === "ibhar" ? "Ibhar Enterprises" : "Retaj Real Estate"} · MatchPro</title><link rel="icon" href="/static/mark.svg"><link rel="stylesheet" href="/static/app.css"></head><body data-company="${k}" data-mode="${BUILD_MODE}"><div id="app" aria-live="polite">Loading workspace…</div><dialog id="details"></dialog><script src="/static/client.js" defer></script></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#122d34"><title>${k === "ibhar" ? "Ibhar Enterprises" : "Retaj Real Estate"} · MatchPro</title><link rel="icon" href="/static/matchpro-icon.webp"><link rel="stylesheet" href="/static/app.css"></head><body data-company="${k}" data-mode="${BUILD_MODE}"><div id="app" aria-live="polite">Loading workspace…</div><dialog id="details"></dialog><script src="/static/client.js" defer></script></body></html>`,
   );
 });
 app.use("/api/:company/*", async (c, next) => {
@@ -35,16 +35,7 @@ app.get("/api/:company/workspace", async (c) => {
     r.results.map((x) => ({ ...JSON.parse(x.data), id: x.id })),
   );
   const matches = assets
-    .flatMap((a) =>
-      matchDemandsForAsset(
-        a,
-        demands.filter((d) => d.status === "live"),
-      ).map(({ assetId, demandId, breakdown }) => ({
-        assetId,
-        demandId,
-        ...breakdown,
-      })),
-    )
+    .flatMap((a) => demands.map((d) => qualify(a, d)).filter(Boolean))
     .sort((a, b) => b.totalScore - a.totalScore);
   return c.json({
     assets,
@@ -120,23 +111,21 @@ app.post(
         );
       refs.add(externalRef);
       ops.push(
-        db
-          .prepare("INSERT INTO assets(ref,data) VALUES(?,?)")
-          .bind(
+        db.prepare("INSERT INTO assets(ref,data) VALUES(?,?)").bind(
+          externalRef,
+          JSON.stringify({
             externalRef,
-            JSON.stringify({
-              externalRef,
-              title,
-              district,
-              transactionType,
-              propertyType,
-              priceQar,
-              bedrooms,
-              sourceUrl: sourceUrl || null,
-              portal: "CSV",
-              sourceType: "user_uploaded",
-            }),
-          ),
+            title,
+            district,
+            transactionType,
+            propertyType,
+            priceQar,
+            bedrooms,
+            sourceUrl: sourceUrl || null,
+            portal: "CSV",
+            sourceType: "user_uploaded",
+          }),
+        ),
       );
     }
     try {

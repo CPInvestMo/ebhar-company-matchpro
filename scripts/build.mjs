@@ -6,6 +6,11 @@ const out = "dist/" + mode;
 await rm(out, { force: true, recursive: true });
 await mkdir(out, { recursive: true });
 await cp("public", out, { recursive: true });
+if (mode !== "preview") {
+  const other = mode === "ibhar" ? "retaj" : "ibhar";
+  await rm(`${out}/static/evidence/${other}`, { force: true, recursive: true });
+  if (mode === "ibhar") await rm(`${out}/static/retaj-logo.png`);
+}
 if (mode === "retaj")
   for (const name of [
     "ibhar-logo.png",
