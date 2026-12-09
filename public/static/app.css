@@ -1574,3 +1574,67 @@ main.command-main {
 .map-index details {
   margin-top: 12px;
 }
+
+/* Reference dashboard: shared night surfaces, agency-specific accents. */
+body[data-company] {
+  color-scheme: dark;
+  --bg: #0c1017; --surface: #101625; --raised: #161e30; --line: #30394a;
+  --ink: #f4f5fa; --muted: #b4bdcd; --brand-dark: #080b13;
+  color: var(--ink); min-height: 100vh;
+  background: radial-gradient(ellipse at 15% 0%, var(--tint), transparent 42rem), var(--bg);
+}
+body[data-company="ibhar"] { --accent: #ecc367; --paint: #bc6d89; --teal: #f1cc80; --tint: #281c28; }
+body[data-company="retaj"] { --accent: #78dbcc; --paint: #47aaa3; --teal: #92e2d7; --tint: #142c31; }
+.command-head-inner {min-height: 72px;flex-wrap:wrap}
+.brand-lockup {gap:12px; flex-wrap:nowrap}
+.brand-lockup strong {font-size:clamp(15px,1.55vw,22px);text-transform:uppercase}
+.brand-lockup small {color:var(--muted)}
+.brand-marks {display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid var(--paint);border-radius:12px;background:var(--surface);color:var(--accent)}
+.agency-emblem img {height:34px;width:44px}.partner-mark {width:32px;height:32px}
+.command-tabs {border-color:var(--line)}
+.command-tabs button.sel,.command-tabs button.sel em,.command-head [data-action="import"],.command-actions [data-action="import"],.btn.primary {background:var(--accent);color:#10131a;border-color:transparent}
+.command-tabs button:hover:not(.sel) {background:var(--raised);color:white}
+.command-tabs em {color:inherit;background:transparent}
+.btn,select,input,textarea,.filters label {background:var(--surface);color:var(--ink);border-color:var(--line)}
+.command-head .btn,.command-head select {color:var(--ink)}
+.command-head .btn[data-action="import"] {color:#10131a}
+.btn:hover,select:hover {background:var(--raised);color:var(--ink)}
+.command-head .btn,.command-head select,.filters label,select {border-radius:24px}
+.command-metrics {gap:12px}
+.command-metrics article,.panel,.pair-card,.demand-record,.supply-pair,body[data-company] .command-intro {background:linear-gradient(158deg,#151c2b,#0d1220);border:1px solid var(--line);box-shadow:none}
+.command-metrics article {padding:15px 16px}
+.metriclabel {font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.metriclabel .ico {display:none}
+.command-metrics strong,.listing-price b {font-family:ui-monospace,monospace;color:var(--accent)}
+.command-metrics strong {font-size:28px;margin:9px 0 5px}
+.command-metrics article:nth-child(2) strong {color:#70d8ee}.command-metrics article:nth-child(3) strong {color:#70ddba}.command-metrics article:nth-child(4) strong {color:var(--ink)}.command-metrics article:nth-child(5) strong {color:#ff8fa1}
+body[data-company] .command-intro {border-color:color-mix(in srgb,var(--accent) 38%,var(--line));padding:clamp(18px,3vw,34px)}
+.command-intro > div {max-width:82ch}.command-intro small {display:inline-flex;border:1px solid var(--line);border-radius:24px;padding:5px 9px;background:var(--tint);color:var(--accent);letter-spacing:.04em}
+.command-intro h1 {font-family:inherit;font-weight:750;font-size:clamp(25px,3.2vw,44px);line-height:1.1;letter-spacing:-.035em;margin:12px 0}
+.command-intro p {color:var(--muted);line-height:1.6}.command-actions .btn {border-radius:12px;padding:10px 15px}
+.command-actions .btn:not([data-action="import"]) {color:var(--accent)}
+.command-head .btn[data-action="import"]:hover,.command-actions .btn[data-action="import"]:hover,.btn.primary:hover {background:var(--accent);color:#10131a;filter:brightness(1.08)}
+.pair-heading {background:transparent}.pair-heading strong {background:#133831;color:#8ee5c4;border:1px solid #29544a;border-radius:24px;padding:4px 9px}
+.pair-grid {gap:10px;margin:0 14px 12px}.pair-grid section,.pair-grid section + section {border:1px solid var(--line);border-radius:10px;background:var(--surface);border-top-color:var(--accent)}.pair-grid section + section {border-top-color:#6fbdd5}.pair-grid section + section .eyebrow {color:#8cdbef}
+.score-strip span,.track,blockquote,.lead-tile,.listing-specs span,th {background:var(--raised)}
+.donut > div,dialog {background:var(--surface)} dialog output {color:#ffabae}th,td {border-color:var(--line)}
+.warn,.disqualified {background:#321e28;color:#ffbac4}.badge:not(.live,.disqualified,.historical) {background:#133831;color:#91e5c3}
+[data-view="assets"] .sectionhead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+[data-view="assets"] .sectionhead .btn {display:none}
+[data-view="assets"] #body>.panel {display:flex;flex-wrap:wrap;align-items:center;background:transparent;border:0;overflow:visible}
+[data-view="assets"] .filters,[data-view="assets"] .district-picker {background:var(--surface);padding:12px;min-height:62px}
+[data-view="assets"] .filters {flex:1 1 20rem;border-radius:10px}.filters label {flex:1 1 12rem}.district-picker {border-radius:10px;color:var(--muted)}
+[data-view="assets"] #rows {width:100%;margin-top:14px}
+[data-view="assets"] .supply-stack {grid-template-columns:repeat(2,minmax(0,1fr));padding:0;background:transparent;align-items:start}
+[data-view="assets"] .supply-pair {display:block}
+[data-view="assets"] .counterpart {border-inline:0;border-top:1px solid var(--line);padding:12px 16px}
+.listing-media {position:relative}.listing-badges {position:absolute;z-index:1;inset-block-start:8px;inset-inline-start:9px;display:flex;gap:4px;pointer-events:none}
+.listing-badges>* {border-radius:18px;padding:4px 8px;font-size:11px;font-weight:700;background:#111726;color:white}.listing-badges b {background:var(--accent);color:#13151b;text-transform:uppercase}
+[data-view="assets"] .capture {height:auto;aspect-ratio:2.1}.supply-pair .capture img {object-fit:cover;object-position:top}
+.capture span {background:#0d1421ec;color:white;border-color:#667084;border-radius:16px}
+.listing-price,.listing-specs {display:flex;align-items:center;gap:8px;flex-wrap:wrap}.listing-price {justify-content:space-between}.listing-price small {overflow-wrap:anywhere}.listing-price b {font-size:18px}.listing-specs span {border-radius:12px;padding:4px 8px;font-size:11px;color:var(--muted)}
+.cardtext .textbtn {color:var(--ink);font-size:16px}.cardtext p {font-weight:500}.counterpart>p {color:var(--muted);font-size:12px}.lead-tile blockquote {padding-inline:0}
+.radar-key b,.radar-marker b {background:#265f5a}.leaflet-container {color-scheme:light;color:#17212a}
+[dir="rtl"] :is(.metriclabel,.command-intro h1,.eyebrow,.command-intro small){letter-spacing:normal}
+@media(max-width:950px){.command-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}.command-metrics article:last-child {grid-column:auto}}
+@media(max-width:560px){[data-view="assets"] .supply-stack {grid-template-columns:1fr}.command-metrics {gap:8px}.command-metrics article {padding:12px}.brand-marks {gap:4px}.command-head .actions {flex-wrap:wrap}.district-picker {width:100%}}

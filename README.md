@@ -18,7 +18,7 @@ Each company has an independent copy of 11 demand records (9 marked active, 1 hi
 
 ## Use
 
-The command center uses an agency-branded header, horizontal navigation and five portfolio indicators. Side-by-side listing and demand cards expose source links, evidence components and checks before viewing. On small screens each pair stacks vertically. The layout does not change the matching algorithm or dataset.
+The reference-based dark dashboard uses a paired agency/MatchPro lockup, pill navigation and five portfolio indicators. Supply shows two screenshot-first listing cards per row on larger screens, with prices, references and source evidence below each image. Side-by-side listing and demand cards expose source links, evidence components and checks before viewing. On small screens each pair stacks vertically. The layout does not change the matching algorithm or dataset.
 
 Visit `/{company}` (`ibhar` or `retaj`). Open Listing directory to inspect a listing and follow its original source. Demand feed shows the request excerpt and status. Select a listing in Match explorer to see the component scores. Export matches downloads all eligible pairs for that company. The preview-only company switcher navigates between workspaces. The language toggle applies immediately.
 
