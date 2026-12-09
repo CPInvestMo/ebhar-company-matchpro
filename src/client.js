@@ -1,3 +1,4 @@
+import { marketQuote } from "./market-summary";
 import { drawRadar, stopRadar, requestedZones } from "./radar";
 import { MOJ_SALES_BENCHMARK, SIMILARWEB_BENCHMARK } from "./marketData";
 import { workbookView, monitorView, startMonitor } from "./workbook-view";
@@ -13,6 +14,7 @@ let demandPlatform = "",
 let supplyArea = "",
   mapArea = "",
   mapLayer = "all",
+  radarMetric = "counts",
   valID = 0;
 let ar = localStorage.getItem("mp-language") === "ar",
   data,
@@ -232,9 +234,17 @@ const leadLink = (d) =>
       : t("Open demand post", "فتح منشور الطلب"),
   );
 const proof = (a) =>
-  a.evidenceKind === "record"
-    ? t("Archive record • not a portal capture", "سجل أرشيفي • ليس لقطة للموقع")
-    : t("Source screenshot", "لقطة من المصدر");
+  a.evidenceKind === "pdf_card"
+    ? t(
+        `Supplied PDF · page ${a.evidencePage} · listing card`,
+        `بطاقة العقار من الملف المرفق · صفحة ${num(a.evidencePage)}`,
+      )
+    : a.evidenceKind === "record"
+      ? t(
+          "Archive record • not a portal capture",
+          "سجل أرشيفي • ليس لقطة للموقع",
+        )
+      : t("Source screenshot", "لقطة من المصدر");
 const askPrice = (a) =>
   `${a.priceFrom ? t("From ", "ابتداءً من ") : ""}${num(a.priceQar)} QAR${a.transactionType === "rent" ? t(" / month", " / شهر") : ""}`;
 function gallery(assets) {
@@ -537,6 +547,10 @@ document.addEventListener("change", (ev) => {
     else mapLayer = ev.target.value;
     extraSection();
   }
+  if (ev.target.id === "radarMetric") {
+    radarMetric = ev.target.value;
+    extraSection();
+  }
   if (ev.target.id === "valAsset") {
     valID = Number(ev.target.value);
     extraSection();
@@ -675,6 +689,15 @@ function extraSection() {
             mapLayer === "demand" ||
             mapLayer === "review"),
       );
+    const marketAssets = data.assets.filter(
+      (x) => !mapArea || x.district === mapArea,
+    );
+    const priceRows = ["rent", "sale"].flatMap((tx) =>
+      [false, true]
+        .map((from) => ({ tx, from, ...marketQuote(marketAssets, tx, from) }))
+        .filter((r) => r.count),
+    );
+    const summary = `<section class="map-brief"><small class="eyebrow">${t("AGENCY MARKET SNAPSHOT", "لقطة سوق الشركة")}</small><h2>${mapArea ? district(mapArea) : t("All inventory districts", "كل مناطق المحفظة")}</h2><p>${t("Median advertised prices for this agency only. Starting offers are shown separately; these are not completed transactions.", "وسيط الأسعار المعلنة لهذه الشركة فقط. أسعار البداية منفصلة، وليست أسعار صفقات مسجلة.")}</p><div class="quote-strip">${priceRows.map((r) => `<div><small>${tag(r.tx)} · ${r.from ? t("starting offers", "أسعار البداية") : t("asking prices", "الأسعار المطلوبة")}</small><strong>${num(r.median)} QAR${r.tx === "rent" ? t(" / mo", " / شهر") : ""}</strong><small>${num(r.count)} ${t("records", "سجلات")}</small></div>`).join("") || t("No advertised price sample.", "لا توجد عينة أسعار.")}</div></section>`;
     view.innerHTML =
       heading(
         t(
@@ -689,10 +712,26 @@ function extraSection() {
         )
         .join(
           "",
-        )}</select></label><label>${t("Show", "عرض")} <select id="mapLayer">${["all", "assets", "mine", "demand", "review"].map((k) => `<option value="${k}" ${mapLayer === k ? "selected" : ""}>${k === "all" ? t("Active supply & demand", "العرض والطلب النشط") : k === "review" ? tag("review") : names()[k]}</option>`).join("")}</select></label>${source("https://www.google.com/maps/search/?api=1&query=" + q, t("Open Google Maps", "فتح خرائط جوجل"))}</div><div class="radar-key"><b>${t("Supply", "عقارات")}</b><i>${t("Demand", "طلبات")}</i><span id="radar-count"></span></div><div id="district-radar" aria-label="Supply and demand district markers"></div><p hidden id="tile-note">${t("Some map tiles could not load. Markers and the district index remain available.", "تعذر تحميل بعض مربعات الخريطة، وتظل المؤشرات والقائمة متاحة.")}</p><details><summary>${t("Google Maps district view", "عرض المنطقة على خرائط جوجل")}</summary><iframe class="qatar-map" title="${t("Google map of Qatar", "خريطة قطر من جوجل")}" src="https://maps.google.com/maps?q=${q}&z=${mapArea ? 14 : 8}&output=embed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></details><div class="pair-grid map-index"><section><h3>${names().assets} (${num(a.length)})</h3>${a.map((a) => `<p><button class="textbtn" data-asset="${a.id}">${title(a)}</button> · ${assetLink(a)}</p>`).join("") || "—"}</section><section><h3>${names().demand} (${num(d.length)})</h3>${d.map((d) => `<p><button class="textbtn" data-demand="${d.id}">${e(d.leadCode)} · ${district(d.district)}</button> · ${leadLink(d)}</p>`).join("") || "—"}</section></div></section>`;
+        )}</select></label><label>${t("Show", "عرض")} <select id="mapLayer">${["all", "assets", "mine", "demand", "review"].map((k) => `<option value="${k}" ${mapLayer === k ? "selected" : ""}>${k === "all" ? t("Active supply & demand", "العرض والطلب النشط") : k === "review" ? tag("review") : names()[k]}</option>`).join("")}</select></label><label>${t("Marker display", "عرض المؤشر")} <select id="radarMetric">${[
+        ["counts", t("Supply & demand", "العرض والطلب")],
+        ["rent", t("Median rent · asking", "وسيط الإيجار المطلوب")],
+        [
+          "rentFrom",
+          t("Median rent · starting offers", "وسيط إيجارات البداية"),
+        ],
+        ["sale", t("Median sale · asking", "وسيط البيع المطلوب")],
+      ]
+        .map(
+          ([v, l]) =>
+            `<option value="${v}" ${v === radarMetric ? "selected" : ""}>${l}</option>`,
+        )
+        .join(
+          "",
+        )}</select></label>${source("https://www.google.com/maps/search/?api=1&query=" + q, t("Open Google Maps", "فتح خرائط جوجل"))}</div><div class="radar-key"><b>${t("Supply", "عقارات")}</b><i>${t("Demand", "طلبات")}</i><span id="radar-count"></span></div><div id="district-radar" aria-label="Supply and demand district markers"></div><p hidden id="tile-note">${t("Some map tiles could not load. Markers and the district index remain available.", "تعذر تحميل بعض مربعات الخريطة، وتظل المؤشرات والقائمة متاحة.")}</p><details><summary>${t("Google Maps district view", "عرض المنطقة على خرائط جوجل")}</summary><iframe class="qatar-map" title="${t("Google map of Qatar", "خريطة قطر من جوجل")}" src="https://maps.google.com/maps?q=${q}&z=${mapArea ? 14 : 8}&output=embed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></details>${summary}<div class="map-index"><h3>${t("Listing screenshots and matching requests", "لقطات العقارات والطلبات المطابقة")} (${num(a.length)})</h3>${a.length ? gallery(a) : `<p>${t("No listings on this layer.", "لا توجد عقارات في هذه الطبقة.")}</p>`}<details><summary>${names().demand} (${num(d.length)})</summary>${d.map((d) => `<p><button class="textbtn" data-demand="${d.id}">${e(d.leadCode)} · ${district(d.district)}</button> · ${leadLink(d)}</p>`).join("") || "—"}</details></div></section>`;
     drawRadar({
       assets: a,
       demands: d,
+      metric: radarMetric,
       districts: data.districts,
       selected: mapArea,
       t,
@@ -711,7 +750,7 @@ function extraSection() {
           "تغطية محفظة الشركة ومصادر الطلب ومؤشرات صفقات قطر المؤرشفة.",
         ),
       ) +
-      `${benchmarks()}<div class="command-actions intel-tools"><button class="btn" data-tab="workbook">${ic("workbook")}${names().workbook}</button><button class="btn" data-tab="monitor">${ic("monitor")}${names().monitor}</button></div><div class="charts"><section class="panel"><div class="panelhead"><h2>${t("Inventory by district", "المعروض حسب المنطقة")}</h2></div>${bars()}</section><section class="panel"><div class="panelhead"><h2>${t("Demand sources", "مصادر الطلب")}</h2></div>${donut(active())}</section></div><section class="panel"><div class="panelhead"><h2>${t("Registered apartment sales", "صفقات بيع الشقق المسجلة")}</h2><p>${t("MOJ benchmark in the supplied archive · Nov 2025 – Oct 2026. Not live prices.", "مؤشر وزارة العدل في الأرشيف المرفق · نوفمبر ٢٠٢٥ – أكتوبر ٢٠٢٦. ليست أسعارًا لحظية.")}</p></div>${table(
+      `${benchmarks()}<div class="command-actions intel-tools"><button data-tab="map" class="btn primary">${ic("pin")}${t("Explore market map", "استكشف خريطة السوق")}</button><button class="btn" data-tab="workbook">${ic("workbook")}${names().workbook}</button><button class="btn" data-tab="monitor">${ic("monitor")}${names().monitor}</button></div><div class="charts"><section class="panel"><div class="panelhead"><h2>${t("Inventory by district", "المعروض حسب المنطقة")}</h2></div>${bars()}</section><section class="panel"><div class="panelhead"><h2>${t("Demand sources", "مصادر الطلب")}</h2></div>${donut(active())}</section></div><section class="panel"><div class="panelhead"><h2>${t("Registered apartment sales", "صفقات بيع الشقق المسجلة")}</h2><p>${t("MOJ benchmark in the supplied archive · Nov 2025 – Oct 2026. Not live prices.", "مؤشر وزارة العدل في الأرشيف المرفق · نوفمبر ٢٠٢٥ – أكتوبر ٢٠٢٦. ليست أسعارًا لحظية.")}</p></div>${table(
         [
           t("Zone", "المنطقة"),
           t("Sales", "الصفقات"),

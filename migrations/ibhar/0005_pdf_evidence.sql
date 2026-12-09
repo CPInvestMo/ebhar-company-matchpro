@@ -1,0 +1,13 @@
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-4.jpg','$.evidenceKind','pdf_card','$.evidencePage',2) WHERE ref='WC2KGDTS51ARZHEXW224MW5SKR';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-5.jpg','$.evidenceKind','pdf_card','$.evidencePage',2) WHERE ref='ibharrealestate-9496824';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-6.jpg','$.evidenceKind','pdf_card','$.evidencePage',2) WHERE ref='saakin-159383';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-7.jpg','$.evidenceKind','pdf_card','$.evidencePage',3) WHERE ref='saakin-114464';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-8.jpg','$.evidenceKind','pdf_card','$.evidencePage',3) WHERE ref='saakin-114470';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-9.jpg','$.evidenceKind','pdf_card','$.evidencePage',3) WHERE ref='saakin-114340';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-10.jpg','$.evidenceKind','pdf_card','$.evidencePage',3) WHERE ref='saakin-159388';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-11.jpg','$.evidenceKind','pdf_card','$.evidencePage',3) WHERE ref='saakin-114508';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-12.jpg','$.evidenceKind','pdf_card','$.evidencePage',3) WHERE ref='saakin-159408';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-15.jpg','$.evidenceKind','pdf_card','$.evidencePage',4) WHERE ref='saakin-114486';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-16.jpg','$.evidenceKind','pdf_card','$.evidencePage',4) WHERE ref='saakin-145786';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-17.jpg','$.evidenceKind','pdf_card','$.evidencePage',4) WHERE ref='saakin-145788';
+UPDATE assets SET data=json_set(data,'$.imageUrl','/static/evidence/ibhar/pdf-18.jpg','$.evidenceKind','pdf_card','$.evidencePage',4) WHERE ref='saakin-145790';

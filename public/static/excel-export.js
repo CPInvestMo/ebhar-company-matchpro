@@ -93,11 +93,13 @@ window.exportMatchPro = async function (company, kind) {
         m.gaps.join("; "),
         source(a.sourceUrl, "Listing"),
         source(d.sourceUrl, d.threadOnly ? "Request thread" : "Request post"),
-        a.evidenceKind === "record"
-          ? "Archive preview, not portal"
-          : a.imageUrl
-            ? "Source screenshot"
-            : "No screenshot",
+        a.evidenceKind === "pdf_card"
+          ? "Supplied PDF listing card · page " + a.evidencePage
+          : a.evidenceKind === "record"
+            ? "Archive preview, not portal"
+            : a.imageUrl
+              ? "Source screenshot"
+              : "No screenshot",
         "",
       ]);
       if (a.imageUrl?.startsWith("/static/evidence/")) {

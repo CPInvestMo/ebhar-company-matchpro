@@ -198,6 +198,22 @@ try {
       await p.reload();
       await p.locator(".supply-pair .lead-tile").first().waitFor();
       await nav("map", "#mapArea");
+      await p.locator(".map-index .capture img").first().waitFor();
+      assert.ok(
+        await p
+          .locator(".map-index .capture img")
+          .first()
+          .evaluate((img) => img.decode().then(() => img.naturalWidth > 0)),
+      );
+      await p.selectOption("#radarMetric", k === "ibhar" ? "sale" : "rentFrom");
+      await p.locator(".price-pin").first().waitFor();
+      assert.ok(
+        (await p.locator(".price-pin").allTextContents()).some(
+          (x) => x !== "—",
+        ),
+      );
+      assert.match(await p.locator(".quote-strip").innerText(), /QAR/);
+      await p.selectOption("#radarMetric", "counts");
       await p.selectOption("#mapLayer", "demand");
       await p.locator(".radar-marker i").first().waitFor();
       await p.locator(".radar-marker").filter({ hasText: /./ }).first().focus();

@@ -1526,3 +1526,51 @@ main.command-main {
 .panel > #tile-note {
   padding: 10px 14px;
 }
+.map-brief,
+.map-index {
+  padding: 16px;
+}
+.map-brief {
+  border-block: 1px solid var(--line);
+}
+.map-brief h2 {
+  margin: 4px 0;
+}
+.map-brief > p {
+  color: var(--muted);
+  font-size: 12px;
+}
+.quote-strip {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.quote-strip > div {
+  padding: 12px 18px;
+  background: var(--tint);
+  border-radius: 8px;
+}
+.quote-strip strong,
+.quote-strip small {
+  display: block;
+}
+.quote-strip strong {
+  font-size: 19px;
+  margin: 3px 0;
+  color: var(--teal);
+}
+.map-index .supply-pair > section {
+  max-height: none;
+  overflow: visible;
+}
+.map-index .supply-stack {
+  max-height: 680px;
+  overflow: auto;
+}
+.price-pin {
+  min-width: 46px;
+  text-align: center;
+}
+.map-index details {
+  margin-top: 12px;
+}

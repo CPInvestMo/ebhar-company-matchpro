@@ -1,3 +1,4 @@
+import { marketQuote } from "./market-summary";
 import L from "leaflet";
 let liveMap;
 export function stopRadar() {
@@ -15,7 +16,15 @@ export function requestedZones(d) {
     return [d.district];
   }
 }
-export function drawRadar({ assets, demands, districts, selected, onPick, t }) {
+export function drawRadar({
+  assets,
+  demands,
+  districts,
+  selected,
+  onPick,
+  t,
+  metric = "counts",
+}) {
   stopRadar();
   const el = document.getElementById("district-radar"),
     map = L.map(el, { scrollWheelZoom: false, maxZoom: 18, minZoom: 7 });
@@ -53,22 +62,41 @@ export function drawRadar({ assets, demands, districts, selected, onPick, t }) {
     const p = [z.lat, z.lng];
     points.push(p);
     const text = `${name}: ${c.s} ${t("supply", "عقار")} · ${c.d} ${t("demand", "طلب")}`;
+    const priceView = metric !== "counts";
+    const quote = priceView
+      ? marketQuote(
+          assets.filter((a) => a.district === name),
+          metric === "sale" ? "sale" : "rent",
+          metric === "rentFrom",
+        )
+      : null;
+    const priceText = quote?.count
+      ? new Intl.NumberFormat("en", {
+          notation: "compact",
+          maximumFractionDigits: 1,
+        }).format(quote.median)
+      : "—";
+    const detail = priceView
+      ? `${name} · ${quote.count ? quote.median.toLocaleString() + " QAR · n=" + quote.count : t("No price sample", "لا توجد عينة أسعار")} · ${text}`
+      : text;
     const icon = L.divIcon({
       className: "radar-marker",
       iconSize: [56, 26],
       iconAnchor: [28, 13],
-      html: `${c.s ? `<b>${c.s}</b>` : ""}${c.d ? `<i>${c.d}</i>` : ""}`,
+      html: priceView
+        ? `<b class="price-pin">${priceText}</b>`
+        : `${c.s ? `<b>${c.s}</b>` : ""}${c.d ? `<i>${c.d}</i>` : ""}`,
     });
     const tip = document.createElement("span");
-    tip.textContent = text;
-    const marker = L.marker(p, { icon, title: text, alt: text })
+    tip.textContent = detail;
+    const marker = L.marker(p, { icon, title: detail, alt: detail })
       .bindTooltip(tip)
       .addTo(map)
       .on("click", () => setTimeout(() => onPick(name), 0));
     marker.on("add", () => {
       const el = marker.getElement();
       if (el) {
-        el.setAttribute("aria-label", text);
+        el.setAttribute("aria-label", detail);
         el.addEventListener("keydown", (ev) => {
           if (ev.key === "Enter" || ev.key === " ") {
             ev.preventDefault();
